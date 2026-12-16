@@ -1,0 +1,136 @@
+/* ================= First Steps theme (light + dark) =================
+   Loaded AFTER styles.css, so it overrides its colours with theme tokens. */
+
+:root {
+  --topbar-h: 68px;
+  --orange: #F97316;
+  --orange-dark: #C2410C;
+  --orange-hover: #C2410C;
+  --orange-soft: #FFF7ED;
+  --orange-tint: #FFEDD5;
+  --orange-line: #FED7AA;
+  --ink: #1F2937;
+  --ink-2: #44403C;
+  --muted: #6B7280;
+  --faint: #A8A29E;
+  --bg: #FFFFFF;;
+  --card: #FFFFFF;
+  --surface-2: #F7F3EF;
+  --img-bg: #F7F1EB;
+  --line: #ECE5DE;
+  --line-soft: #F3EEE9;
+  --line-strong: #D9D0C7;
+  --header-bg: rgba(255, 237, 213, .94);
+  --green: #15803D; --green-bg: #DCFCE7;
+  --amber: #B45309; --amber-bg: #FEF3C7;
+  --red: #B91C1C; --red-bg: #FEE2E2; --red-line: #F87171;
+  --blue: #1D4ED8; --blue-bg: #DBEAFE;
+  --shadow: 0 1px 2px rgba(60, 30, 10, .05), 0 8px 24px -12px rgba(194, 65, 12, .16);
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --orange: #F97316;
+  --orange-dark: #FDBA74;
+  --orange-hover: #EA580C;
+  --orange-soft: #2B1D12;
+  --orange-tint: #3A2412;
+  --orange-line: #6B3F1C;
+  --ink: #F1EBE5;
+  --ink-2: #D6CEC6;
+  --muted: #A59D95;
+  --faint: #7F776F;
+  --bg: #14110F;
+  --card: #1D1916;
+  --surface-2: #26211D;
+  --img-bg: #2A2420;
+  --line: #38322D;
+  --line-soft: #2B2622;
+  --line-strong: #4A433D;
+  --header-bg: rgba(58, 36, 18, .94);
+  --green: #4ADE80; --green-bg: #11301D;
+  --amber: #FBBF24; --amber-bg: #3A2B0C;
+  --red: #F87171; --red-bg: #3A1818; --red-line: #7F2A2A;
+  --blue: #93C5FD; --blue-bg: #13243F;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 28px -12px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+/* ---------- Base polish ---------- */
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); transition: background .2s, color .2s; letter-spacing: -.003em; }
+h1, h2, h3, h4 { letter-spacing: -.015em; }
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+::selection { background: var(--orange-tint); color: var(--ink); }
+
+/* ---------- Header (soft, low contrast) ---------- */
+.topbar { background: var(--header-bg); color: var(--ink); height: var(--topbar-h); padding: 0 1.25rem; gap: 1rem; flex-wrap: nowrap; border-top: 3px solid var(--orange); border-bottom: 1px solid var(--line); box-shadow: 0 8px 24px -20px rgba(194, 65, 12, .5); backdrop-filter: saturate(1.4) blur(10px); }
+.brand { gap: .65rem; }
+.brand strong { font-size: 1.05rem; letter-spacing: -.02em; color: var(--ink); }
+.brand-logo { border-radius: 10px; object-fit: contain; display: block; }
+.brand-mark { color: #fff; background: linear-gradient(135deg, #FB923C, #EA580C); box-shadow: 0 4px 12px -4px rgba(234, 88, 12, .6); }
+.topbar .btn-light { background: var(--card); color: var(--ink); border-color: var(--line); }
+.topbar .btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: var(--orange-line); }
+.topbar-right { gap: .7rem; }
+.theme-toggle { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.theme-toggle:hover { background: var(--orange-soft); color: var(--orange-dark); border-color: var(--orange-line); }
+.pp { background: transparent !important; border-right: 0 !important; }
+/* ---------- Buttons ---------- */
+.btn { box-shadow: 0 1px 0 rgba(0, 0, 0, .03); }
+.btn-primary { box-shadow: 0 6px 14px -8px rgba(249, 115, 22, .8); }
+.btn-primary:hover:not(:disabled) { background: var(--orange-hover); }
+.btn-outline { background: var(--card); }
+.btn-outline:hover:not(:disabled) { background: var(--orange-soft); }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+.icon-btn:hover:not(:disabled) { background: var(--surface-2); }
+
+/* ---------- Surfaces ---------- */
+.panel, .card, .modal, .drawer, .drawer-foot, .summary-box { background: var(--card); border-color: var(--line); }
+.panel { border-radius: 16px; }
+.filelist li { background: var(--card); border-color: var(--line); }
+.chip-neutral { background: var(--surface-2); color: var(--muted); }
+.meter-track { background: var(--surface-2); }
+.alert-warn { color: var(--amber); border-color: var(--amber); }
+.alert-error { border-color: var(--red-line); }
+.dropzone { background: var(--orange-soft); border-radius: 20px; }
+.dropzone:hover, .dropzone.is-drag { background: var(--orange-tint); }
+th { background: var(--orange-soft); }
+td { border-bottom-color: var(--line); }
+.edit-bar { align-items: center; }
+
+/* ---------- Form fields ---------- */
+.field input, .field select, .field textarea, .trim-row input { background: var(--card); border-color: var(--line-strong); border-radius: 10px; transition: border-color .15s, box-shadow .15s; }
+.field input:focus, .field select:focus, .field textarea:focus, .trim-row input:focus { outline: none; box-shadow: 0 0 0 3px rgba(249, 115, 22, .22); }
+.field.is-missing input, .field.is-missing select, .field.is-missing textarea { background: var(--red-bg); border-color: var(--red-line); }
+.field.is-changed input, .field.is-changed select, .field.is-changed textarea { background: var(--orange-soft); }
+.modal-overlay, .drawer-overlay { backdrop-filter: blur(3px); }
+.upload-intro h1, .section-title, .panel-head h2, .edit-section h4 { color: var(--orange-dark); }
+.topbar { border-bottom-color: var(--orange-line); }
+.icon-btn { display: inline-grid; place-items: center; }
+/* logo plate so the white wordmark is visible in both themes */
+.brand-logo-wrap { display: inline-flex; align-items: center; border-radius: 12px; box-shadow: 0 4px 14px -8px rgba(194, 65, 12, .5); }
+.brand-logo { display: block; border-radius: 12px; object-fit: contain; filter: none; }
+/* global back button */
+.back-btn { display: inline-flex; align-items: center; gap: .45rem; margin-bottom: 1rem; padding: .5rem .95rem; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); font-weight: 600; border-radius: 10px; cursor: pointer; transition: background .15s, color .15s, border-color .15s, transform .1s; }
+.back-btn:hover { background: var(--orange-soft); color: var(--orange-dark); border-color: var(--orange-line); transform: translateX(-2px); }
+
+/* hide the older per-screen back buttons so there's only one */
+.sx-back { display: none; }
+.edit-bar { justify-content: flex-end; }
+.edit-bar > .btn-ghost { display: none; }
+.edit-bar:not(:has(.btn-primary)) { display: none; }
+/* hide "Needs review" and "N missing" indicators on every screen */
+.chip-review, .chip-missing, .tag-missing, .sx-warn, .sx-meta { display: none !important; }
+
+/* no red "missing" highlighting on fields */
+.sx .sx-f.miss .v { border-color: var(--line-strong); background: var(--card); color: var(--ink); }
+.field.is-missing input, .field.is-missing select, .field.is-missing textarea { background: var(--card); border-color: var(--line-strong); }
+/* auto-growing fields: show the whole value, no sideways scrolling */
+.auto-ta { resize: none; overflow: hidden; display: block; width: 100%; line-height: 1.4; }
+.trim-row { align-items: start; }
+.trim-row textarea { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: .5rem .65rem; background: var(--card); color: var(--ink); }
+.trim-row textarea:focus { outline: 2px solid var(--orange); border-color: var(--orange); }
+/* consistent table alignment everywhere */
+table th, table td { text-align: left; vertical-align: middle; }
+table th { white-space: nowrap; }
