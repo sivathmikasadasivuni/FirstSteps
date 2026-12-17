@@ -52,10 +52,8 @@ export function friendlyError(err: unknown): string {
     case 503:
       return "The Claude API key is not set up on the server. Add ANTHROPIC_API_KEY to the backend .env file and restart it.";
     case 413:
-      return "A file is too large (or too many files were sent). Keep each file under 30 MB and send at most 10 files.";
-    case 415:
-      return "One of the files is not a supported type. Use PDF, images, DOCX, XLSX, CSV, TXT, PPTX or ZIP. Convert old .doc/.xls files first.";
-    case 422:
+      return "A file is too large (or too many files were sent). Keep each file under 256 MB and send at most 10 files."; case 415:
+      return "One of the files is not a supported type. Use PDF, images, Word, Excel, PowerPoint, CSV, TXT, HTML, ZIP or AI files.";    case 422:
       return /no readable/i.test(d)
         ? "No readable content was found in the uploaded files. Try a clearer file or a different format."
         : d || "The file could not be read.";

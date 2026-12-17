@@ -2,9 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { fmtBytes } from "../utils";
 import { TrashIcon } from "./Brand";
 
-const ACCEPT = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".tif", ".tiff", ".bmp", ".docx", ".xlsx", ".xlsm", ".csv", ".txt", ".md", ".pptx", ".zip"];
+// Keep in sync with the backend: SUPPORTED_EXTENSIONS, MAX_REQUEST_FILES, MAX_FILE_BYTES
+const ACCEPT = [
+  ".pdf", ".png", ".jpg", ".jpeg", ".jfif", ".webp", ".gif", ".tif", ".tiff", ".bmp", ".svg",
+  ".docx", ".odt", ".rtf", ".xlsx", ".xlsm", ".xls", ".ods", ".csv",
+  ".txt", ".md", ".html", ".htm",
+  ".pptx", ".pptm", ".ppsx", ".ppsm", ".ppt", ".pps", ".odp",
+  ".zip", ".ai",
+];
 const MAX_FILES = 10;
-const MAX_BYTES = 30 * 1024 * 1024;
+const MAX_BYTES = 268435456; // 160 MB = backend MAX_FILE_BYTES
+const MAX_MB = Math.round(MAX_BYTES / (1024 * 1024));
 
 const STAGES = [
   "Reading your documents…",
@@ -54,7 +62,7 @@ export default function UploadPanel({ loading, error, onAnalyze }: Props) {
       if (!ACCEPT.includes(ext)) {
         problems.push(`“${f.name}” is not a supported type.`);
       } else if (f.size > MAX_BYTES) {
-        problems.push(`“${f.name}” is larger than 30 MB.`);
+        problems.push(`“${f.name}” is larger than ${MAX_MB} MB.`);
       } else if (f.size === 0) {
         problems.push(`“${f.name}” is empty.`);
       } else if (next.length >= MAX_FILES) {
@@ -101,8 +109,7 @@ export default function UploadPanel({ loading, error, onAnalyze }: Props) {
           </svg>
         </div>
         <strong>Drag &amp; drop files here, or click to browse</strong>
-        <span>PDF, images, DOCX, XLSX, CSV, TXT, PPTX, ZIP · up to {MAX_FILES} files · 30 MB each</span>
-        <input
+        <span>PDF, images, Word, Excel, PowerPoint, CSV, TXT, HTML, ZIP, AI · up to {MAX_FILES} files · {MAX_MB} MB each</span>        <input
           ref={input}
           type="file"
           multiple

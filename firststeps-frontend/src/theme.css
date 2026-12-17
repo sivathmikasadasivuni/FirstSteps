@@ -134,3 +134,10 @@ td { border-bottom-color: var(--line); }
 /* consistent table alignment everywhere */
 table th, table td { text-align: left; vertical-align: middle; }
 table th { white-space: nowrap; }
+/* file tabs (multi-file inquiries) */
+.pack-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.pack-tab { display: grid; gap: .1rem; text-align: left; max-width: 300px; padding: .55rem .9rem; border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); border-radius: 12px; cursor: pointer; transition: background .15s, border-color .15s; }
+.pack-tab:hover { background: var(--orange-soft); border-color: var(--orange-line); }
+.pack-tab.is-active { background: var(--orange-tint); border-color: var(--orange); color: var(--orange-dark); }
+.pack-tab-file { font-weight: 600; font-size: .86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pack-tab-n { font-size: .75rem; color: var(--muted); }

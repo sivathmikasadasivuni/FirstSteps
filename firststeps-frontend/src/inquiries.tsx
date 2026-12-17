@@ -1,9 +1,8 @@
 import { useState } from "react";
 import UploadPanel from "./components/UploadPanel";
-import type { Product } from "./types";
 import { mediaUrl } from "./api/client";
 import { TrashIcon } from "./components/Brand";
-
+import type { Group, Product } from "./types"
 /* ---------- styles (injected once) ---------- */
 function injectCss(id: string, css: string) {
   if (typeof document === "undefined") return;
@@ -97,7 +96,7 @@ body { background: var(--card); }
 .iq-empty { text-align: center; padding: 3rem 1rem; color: var(--muted); display: grid; gap: .8rem; justify-items: center; }
 .iq-soon { background: var(--card); border: 1px dashed var(--orange-line); border-radius: 16px; padding: 3rem 1.5rem; text-align: center; color: var(--muted); display: grid; gap: .6rem; justify-items: center; }
 .iq-soon h2 { color: var(--orange-dark); }
-
+.pp-file { font-size: .74rem; font-weight: 700; color: var(--orange-dark); padding: .4rem .5rem; border-bottom: 1px solid var(--line); word-break: break-word; }
 @media (max-width: 820px) {
   .shell { flex-direction: column; }
   .sb { width: 100%; height: auto; position: static; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: 0; border-bottom: 1px solid var(--line); padding: .6rem .8rem; }
@@ -124,6 +123,7 @@ export interface Inquiry {
   style?: string | null;
   packType?: string | null;
   productCount: number;
+  packs?: { id: string; file: string; products: number }[]; // one entry per uploaded file
 }
 
 const KEY = "fs.inquiries";
@@ -195,9 +195,10 @@ export function Sidebar({ active, count, open, onSelect, onToggle }: {
   );
 }
 
-export function ProductPanel({ products, selectedId, onSelect }: {
-  products: Product[]; selectedId: string | null; onSelect: (id: string | null) => void;
+export function ProductPanel({ groups, selectedId, onSelect }: {
+  groups: Group[]; selectedId: string | null; onSelect: (id: string | null) => void;
 }) {
+  const total = groups.reduce((n, g) => n + g.products.length, 0);
   const [broken, setBroken] = useState<Record<string, boolean>>({});
   return (
     <aside className="pp" aria-label="Products">
@@ -205,27 +206,32 @@ export function ProductPanel({ products, selectedId, onSelect }: {
         <Icon d="M7 3h7l5 5v13H7zM14 3v5h5" />
         <span className="sb-text">Tech pack overview</span>
       </button>
-      <div className="sb-label">Products · {products.length}</div>
-      <nav className="pp-list">
-        {products.map((p) => {
-          const src = p.product_images?.[0] ? mediaUrl(p.product_images[0].url) : null;
-          return (
-            <button key={p.product_id} className={`sb-prod ${selectedId === p.product_id ? "is-active" : ""}`} onClick={() => onSelect(p.product_id)}>
-              <span className="sb-thumb">
-                {src && !broken[p.product_id] ? (
-                  <img src={src} alt={p.product_name} onError={() => setBroken((b) => ({ ...b, [p.product_id]: true }))} />
-                ) : (
-                  p.product_name.slice(0, 1)
-                )}
-              </span>
-              <span className="sb-prod-text">
-                <strong>{p.product_name}</strong>
-                <small>{p.category}</small>
-              </span>
-            </button>
-          );
-        })}
-      </nav>
+      <div className="sb-label">Products · {total}</div>
+            {groups.map((g) => (
+        <div key={g.pack.pack_id}>
+          {groups.length > 1 && <div className="pp-file">{g.pack.filenames.join(", ")}</div>}
+          <nav className="pp-list">
+            {g.products.map((p) => {
+              const src = p.product_images?.[0] ? mediaUrl(p.product_images[0].url) : null;
+              return (
+                <button key={p.product_id} className={`sb-prod ${selectedId === p.product_id ? "is-active" : ""}`} onClick={() => onSelect(p.product_id)}>
+                  <span className="sb-thumb">
+                    {src && !broken[p.product_id] ? (
+                      <img src={src} alt={p.product_name} onError={() => setBroken((b) => ({ ...b, [p.product_id]: true }))} />
+                    ) : (
+                      p.product_name.slice(0, 1)
+                    )}
+                  </span>
+                  <span className="sb-prod-text">
+                    <strong>{p.product_name}</strong>
+                    <small>{p.category}</small>
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      ))}
     </aside>
   );
 }

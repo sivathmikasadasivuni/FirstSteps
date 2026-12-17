@@ -17,12 +17,26 @@ export interface Trim {
   size?: Scalar;
   quantity?: Scalar;
 }
-
+export interface DesignAsset {
+  asset_id: string;
+  asset_type: string;
+  name: string;
+  description?: string | null;
+  url: string;
+  source_label?: string | null;
+  placement?: string | null;
+  dimensions?: string | null;
+  colours?: string[];
+  artwork_code?: string | null;
+}
+export interface Group { pack: Pack; products: Product[] }
 export interface Product {
   product_id: string;
   document_id: string;
   product_name: string;
   product_subtype?: string | null;
+  design_assets?: DesignAsset[];
+  design_details?: Record<string, string[]>;
   category: string;
   component_label?: string | null;
   quantity_in_pack?: Scalar;
@@ -75,6 +89,8 @@ export interface Product {
   source_pages: (number | string)[];
   missing_fields: string[];
   review_status: ReviewStatus;
+  source_files?: string[];
+  pack_id?: string;
   product_images: ProductImage[];
   confidence?: number | null;
   confirmed_by?: string;
@@ -104,9 +120,18 @@ export interface Pack {
   confirmed_at?: string;
 }
 
-export interface AnalyzeResponse {
-  document: { document_id: string; filenames: string[]; page_count: number; file_count: number };
+export interface Analysis {
+  analysis_group: number;
+  source_files: string[];
   pack_configuration: Pack;
+  product_identifications: Product[];
+}
+
+export interface AnalyzeResponse {
+  document: { document_id: string; filenames: string[]; page_count: number; file_count: number; pack_count?: number; pack_ids?: string[] };
+  analyses?: Analysis[];
+  pack_configuration?: Pack; // single-file responses
+  pack_configurations?: Pack[];
   product_identifications: Product[];
   analysis_summary: string;
 }

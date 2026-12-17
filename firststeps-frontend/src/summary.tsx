@@ -113,6 +113,17 @@ const CSS = `
 .sx-strong { font-weight: 700; color: var(--ink); }
 .sx-table tbody tr.sx-click { cursor: pointer; }
 .sx-table tbody tr.sx-click:hover { background: var(--orange-soft); }
+.sx-asset { display: flex; gap: 1rem; align-items: flex-start; padding: .8rem 0; border-bottom: 1px solid var(--line-soft); }
+.sx-asset > div { flex: 1; min-width: 0; }
+.sx-asset .sx-text { margin: .3rem 0 .7rem; }
+.sx-asset .sx-tag { white-space: normal; }
+.sx-table.sx-auto th { white-space: nowrap; }
+.sx-table.sx-auto td { vertical-align: top; line-height: 1.5; min-width: 90px; }
+.sx-table.sx-auto td:nth-child(3),
+.sx-table.sx-auto td:nth-child(5) { min-width: 240px; }
+.sx-table.sx-auto td:nth-child(6) { min-width: 180px; }
+.sx-ns { white-space: nowrap; }
+@media (max-width: 640px) { .sx-asset { flex-direction: column; } }
 .sx-table tr.sx-click .sx-gn { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 640px) { .sx-gh { flex-direction: column; } }
 `;
@@ -133,7 +144,12 @@ const text = (v: unknown): string => {
 };
 const has = (v: unknown) => text(v) !== "";
 const list = (v: unknown): string[] => (Array.isArray(v) ? v : v == null ? [] : [v]).map(text).filter(Boolean);
-
+const sameList = (a: string[], b: string[]) => {
+    const n = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const x = [...new Set(a.map(n))].sort();
+    const y = [...new Set(b.map(n))].sort();
+    return x.length > 0 && x.length === y.length && x.every((v, i) => v === y[i]);
+};
 type Row = [string, unknown, string?, string?]; // [label, value, editPath?, kind?]
 
 type TagValue = { tags: string[] };
@@ -245,10 +261,11 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /* ---------- Single product detail: everything the API returned for this product ---------- */
-export function GarmentCard({ cur, title, busy, categories, onSave, onConfirm }: {
+export function GarmentCard({ cur, title, busy, categories, source, onSave, onConfirm }: {
     cur: Product;
     title?: string;
     filename?: string;
+    source?: string;
     busy: boolean;
     categories: string[];
     onSave: (values: Record<string, unknown>) => Promise<boolean>;
@@ -286,6 +303,7 @@ export function GarmentCard({ cur, title, busy, categories, onSave, onConfirm }:
         ["Category", g("category"), "category", "select"],
         ["Component label", g("component_label"), "component_label"],
         ["Quantity in pack", g("quantity_in_pack"), "quantity_in_pack"],
+        ...(source ? ([["Source", source]] as Row[]) : []),
 
     ];
     const fabric: Row[] = [
@@ -398,8 +416,12 @@ export function GarmentCard({ cur, title, busy, categories, onSave, onConfirm }:
 
                 <Block title="Construction">
                     <Grid rows={[...cons, tag("Additional features", features, "construction.additional_features")]} wide />
-                    <div className="sx-l">Details</div>
-                    <DetailList items={details} />
+                    {(editing || !sameList(features, details)) && (
+                        <>
+                            <div className="sx-l">Details</div>
+                            <DetailList items={details} />
+                        </>
+                    )}
                 </Block>
 
                 <Block title="Embellishments">
@@ -450,17 +472,52 @@ export function GarmentCard({ cur, title, busy, categories, onSave, onConfirm }:
                         </div>
                     )}
                 </Block>
+                {!!cur.design_assets?.length && (
+                    <Block title="Design assets">
+                        {cur.design_assets.map((a) => (
+                            <div className="sx-asset" key={a.asset_id}>
+                                <figure className="sx-fig">
+                                    <img src={mediaUrl(a.url)} alt={a.name} />
+                                    <figcaption>{a.source_label}</figcaption>
+                                </figure>
+                                <div>
+                                    <div className="sx-strong">{a.name}</div>
+                                    <p className="sx-text">{a.description}</p>
+                                    <Grid rows={[
+                                        ["Type", a.asset_type],
+                                        ["Artwork code", a.artwork_code],
+                                        ["Placement", a.placement],
+                                        ["Dimensions", a.dimensions],
+                                        tag("Colours", list(a.colours)),
+                                    ]} />
+                                </div>
+                            </div>
+                        ))}
+                    </Block>
+                )}
+
+                {Object.values(cur.design_details ?? {}).some((v) => v.length) && (
+                    <Block title="Design details">
+                        {Object.entries(cur.design_details ?? {}).filter(([, v]) => v.length).map(([k, v]) => (
+                            <div key={k}>
+                                <div className="sx-l">{k.replace(/_/g, " ")}</div>
+                                <Tags items={list(v)} />
+                            </div>
+                        ))}
+                    </Block>
+                )}
             </section>
         </EditCtx.Provider>
     );
 }
 
 /* ---------- Full product page (shown beside the sidebar when a product is picked) ---------- */
-export function ProductPage({ pack, product, busy, categories, onBack, onSave, onConfirm }: {
+export function ProductPage({ pack, product, busy, categories, showSource, onBack, onSave, onConfirm }: {
     pack: Pack;
     product: Product;
     busy: boolean;
     categories: string[];
+    showSource?: boolean;
     onBack: () => void;
     onSave: (values: Record<string, unknown>) => Promise<boolean>;
     onConfirm: () => void;
@@ -468,11 +525,12 @@ export function ProductPage({ pack, product, busy, categories, onBack, onSave, o
     useEffect(() => {
         window.scrollTo({ top: 0 });
     }, [product.product_id]);
-
+    const pages = (product.source_pages || []).join(", ");
+    const source = showSource ? [pack.filenames.join(", "), pages ? `pages ${pages}` : null].filter(Boolean).join(" · ") : undefined;
     return (
         <div className="sx">
             <button className="sx-back" onClick={onBack}>← Back</button>
-            <GarmentCard cur={product} title={product.product_name} filename={pack.filenames[0]} busy={busy} categories={categories} onSave={onSave} onConfirm={onConfirm} />        </div>
+            <GarmentCard cur={product} title={product.product_name} source={source} filename={pack.filenames[0]} busy={busy} categories={categories} onSave={onSave} onConfirm={onConfirm} />        </div>
     );
 }
 
@@ -482,12 +540,15 @@ interface Props {
     products: Product[];
     busy: boolean;
     onEdit: (productId?: string) => void;
-    onConfirmAll: () => void;
+    onConfirmAll?: () => void;
     onOpenProduct: (id: string) => void;
-
+    title?: string;
 }
 const ns = (v: unknown) => text(v) || <span className="sx-ns">Not stated</span>;
-
+const lines = (v: unknown) =>
+    text(v)
+        ? text(v).split(/;\s*/).map((s, i) => <div key={i}>{s}</div>)
+        : <span className="sx-ns">Not stated</span>;
 function ConfigSummary({ pack, products, onOpen }: { pack: Pack; products: Product[]; onOpen: (id: string) => void }) {
     const f = (p: Product, path: string) => getPath(p, path);
     const dash = (v: unknown) => text(v) || <span className="dim">–</span>;
@@ -499,11 +560,7 @@ function ConfigSummary({ pack, products, onOpen }: { pack: Pack; products: Produ
             <div className="sx-cfg-pt">{ns(getPath(pack, "pack_type"))} <span className="dim">· {products.length} garment{products.length > 1 ? "s" : ""} in the pack</span></div>
 
             <div className="sx-cfg-t">B. Product identification and Fabric analysis</div>
-            <div className="sx-tablewrap"><table className="sx-table sx-fixed">
-                <colgroup>
-                    <col style={{ width: "17%" }} /><col style={{ width: "11%" }} /><col style={{ width: "19%" }} />
-                    <col style={{ width: "17%" }} /><col style={{ width: "12%" }} /><col style={{ width: "8%" }} /><col style={{ width: "16%" }} />
-                </colgroup>
+            <div className="sx-tablewrap"><table className="sx-table sx-auto">
                 <thead>
                     <tr>
                         <th>Garment</th><th>Product category</th><th>Fabric composition</th><th>Fabric classification</th><th>Construction</th><th>GSM</th><th>Print</th>
@@ -515,10 +572,10 @@ function ConfigSummary({ pack, products, onOpen }: { pack: Pack; products: Produ
                         onKeyDown={(e) => e.key === "Enter" && onOpen(p.product_id)}>
                         <td className="sx-gn">{p.product_name}</td>
                         <td className="sx-strong">{ns(f(p, "category"))}</td>
-                        <td>{ns(f(p, "fabric.composition"))}</td>
+                        <td>{lines(f(p, "fabric.composition"))}</td>
                         <td className="sx-strong">{dash(f(p, "fabric.classification"))}</td>
-                        <td>{ns(f(p, "fabric.construction"))}</td>
-                        <td>{ns(f(p, "fabric.gsm"))}</td>
+                        <td>{lines(f(p, "fabric.construction"))}</td>
+                        <td>{lines(f(p, "fabric.gsm"))}</td>
                         <td>{dash(text(f(p, "fabric.aop.printing_technique")) || text(f(p, "embellishments.placement_print.technique")))}</td>
                     </tr>
                 ))}</tbody>
@@ -561,7 +618,7 @@ function FabricLines({ products, onOpen }: { products: Product[]; onOpen: (id: s
         </div>
     );
 }
-export function PackSummary({ pack, products, busy, onEdit, onConfirmAll, onOpenProduct }: Props) {
+export function PackSummary({ pack, products, busy, title, onEdit, onConfirmAll, onOpenProduct }: Props) {
     const g = (path: string) => getPath(pack, path);
     const rows: Row[] = [
         ["Pack type", g("pack_type")],
@@ -578,7 +635,10 @@ export function PackSummary({ pack, products, busy, onEdit, onConfirmAll, onOpen
         <div className="sx">
             <section className="sx-panel">
                 <div className="sx-top">
-                    <div className="sx-title">Tech pack details</div>
+                    <div>
+                        <div className="sx-title">Tech pack details</div>
+                        {title && <div className="sx-note">{title}</div>}
+                    </div>
                     <div className="sx-actions">
                         <button className="btn btn-outline btn-sm" onClick={() => onEdit()}>
                             Review &amp; edit
